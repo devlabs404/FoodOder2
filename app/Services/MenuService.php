@@ -2,8 +2,9 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../Database/db.php';
 require_once __DIR__ . '/product_image.php';
+require_once __DIR__ . '/MenuPickService.php';
 
-function loadMenu(PDO $pdo, string $branchId): array
+function loadMenu(PDO $pdo, string $branchId, ?string $picksFile = null): array
 {
     // 1. Menu items directly from Trade table
     $stmt = $pdo->prepare("SELECT Trade_ID, 
@@ -28,7 +29,6 @@ function loadMenu(PDO $pdo, string $branchId): array
 
     // Only confirmed kitchen states and non-cancelled bills count as orders.
     $rank = [];
-    $pairs = [];
     try {
         $stmt = $pdo->prepare("SELECT d.Trade_ID,
             SUM(CASE WHEN d.Fn_Doc_Date_Time >= DATEADD(day, -7, GETDATE()) THEN d.Qty ELSE 0 END) AS Q7,
@@ -53,29 +53,11 @@ function loadMenu(PDO $pdo, string $branchId): array
         appLog('warning', 'Recommendation ranking unavailable', ['error' => $e->getMessage()]);
     }
 
-    try {
-        $stmt = $pdo->prepare("WITH bill_items AS (
-            SELECT DISTINCT d.Fn_Doc_No, d.Trade_ID
-            FROM Fnt_Detail d JOIN Fnt_Header h ON h.Branch_ID=d.Branch_ID AND h.Fn_Doc_No=d.Fn_Doc_No
-            WHERE d.Branch_ID=? AND h.Doc_Sts IN (0,1) AND d.Food_Que_STS IN ('S','P','W') AND d.Qty>0
-              AND d.Fn_Doc_Date_Time >= DATEADD(day,-90,GETDATE()) AND d.Fn_Doc_Date_Time <= GETDATE()
-        ), item_counts AS (SELECT Trade_ID, COUNT(*) n FROM bill_items GROUP BY Trade_ID),
-        totals AS (SELECT COUNT(DISTINCT Fn_Doc_No) n FROM bill_items),
-        pairs AS (SELECT a.Trade_ID source_id, b.Trade_ID target_id, COUNT(*) n
-            FROM bill_items a JOIN bill_items b ON a.Fn_Doc_No=b.Fn_Doc_No AND a.Trade_ID<>b.Trade_ID
-            GROUP BY a.Trade_ID,b.Trade_ID HAVING COUNT(*)>=10)
-        SELECT p.source_id, p.target_id, p.n, 1.0*p.n/a.n confidence, 1.0*p.n/t.n support,
-               1.0*p.n*t.n/NULLIF(1.0*a.n*b.n,0) lift
-        FROM pairs p JOIN item_counts a ON a.Trade_ID=p.source_id JOIN item_counts b ON b.Trade_ID=p.target_id CROSS JOIN totals t
-        WHERE 1.0*p.n/NULLIF(a.n,0)>=0.4 AND 1.0*p.n/NULLIF(t.n,0)>=0.02 AND 1.0*p.n*t.n/NULLIF(1.0*a.n*b.n,0)>1");
-        $stmt->execute([$branchId]);
-        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-            $pairs[] = ['source' => trim((string)$row['source_id']), 'target' => trim((string)$row['target_id']), 'confidence' => (float)$row['confidence'], 'support' => (float)$row['support'], 'lift' => (float)$row['lift'], 'count' => (int)$row['n']];
-        }
-        $stmt->closeCursor();
-    } catch (Throwable $e) {
-        appLog('warning', 'Recommendation pairs unavailable', ['error' => $e->getMessage()]);
-    }
+    // Staff picks. An unreadable file leaves the automatic ranking only.
+    $stored = loadMenuPicks($branchId, $picksFile);
+    $picksAvailable = $stored !== null;
+    $picks = [];
+    foreach ($stored ?? [] as $kind => $ids) $picks[$kind] = array_fill_keys(array_map('strval', $ids), true);
 
     $categories = [];
 
@@ -118,6 +100,8 @@ function loadMenu(PDO $pdo, string $branchId): array
             'recommendationQuantity' => $itemRank['quantity'] ?? 0,
             'trendScore' => $itemRank['trend'] ?? 0,
             'trendRecentQuantity' => $itemRank['recent'] ?? 0,
+            'bestPick' => isset($picks['B'][trim((string)$r['Trade_ID'])]),
+            'trendPick' => isset($picks['T'][trim((string)$r['Trade_ID'])]),
         ];
     }
 
@@ -126,7 +110,7 @@ function loadMenu(PDO $pdo, string $branchId): array
         'branch' => $branchId,
         'categories' => $categories,
         'items' => $items,
-        'recommendationPairs' => $pairs,
         'totalItems' => count($items),
+        'picksAvailable' => $picksAvailable,
     ];
 }

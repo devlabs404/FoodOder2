@@ -2,7 +2,11 @@
   const { branch, csrf } = window.foodImagesConfig;
   const items = document.querySelector('#items'), status = document.querySelector('#status');
   const search = document.querySelector('#search'), category = document.querySelector('#category');
-  let products = [], categories = [];
+  let products = [], categories = [], picksAvailable = false;
+  const pickKinds = [
+    { kind: 'best', field: 'bestPick', label: 'ขายดี', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M13.1 2.4c.4 3.1-1.6 4.5-3.1 6.2-1.3 1.4-2.4 2.9-2.4 5.2 0 1.2.5 2.2 1.2 2.8-.1-2 1.2-3.6 3-4.9 0 1.9 1.3 2.7 2 3.9.5.8.7 1.7.5 2.6 1.4-.7 2.3-2.2 2.3-4.1 0-2.3-1-4.4-2.4-6.1 3.8 1.9 6 5 6 8.3A8.2 8.2 0 0 1 12 24a8.2 8.2 0 0 1-8.2-8.2c0-4.7 2.6-7.4 5.2-9.6 1.4-1.2 2.8-2.4 4.1-3.8Z"/></svg>' },
+    { kind: 'trend', field: 'trendPick', label: 'มาแรง', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M13.6 1 4.5 13h6.1l-1 10L19.5 10h-6.1z"/></svg>' },
+  ];
   const t = text => window.staffTranslate ? window.staffTranslate(text) : text;
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
   const viewer = document.createElement('dialog');
@@ -50,7 +54,7 @@
     items.innerHTML = matching.map(item => {
       const categoryName = categories.find(cat => cat.id === item.category)?.name;
       const unit = String(item.unit ?? '').trim();
-      return `<article class="item"><div class="item-top"><div class="item-image"><img src="${escape(item.image)}" alt="" loading="lazy" ${item.hasImage ? '' : 'hidden'}><svg class="item-placeholder" ${item.hasImage ? 'hidden' : ''} viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13c-2 2.5 2 4.5 0 7M26 11c-2 2.5 2 4.5 0 7M34 13c-2 2.5 2 4.5 0 7M7 26h38M9 26c0 9 6.5 15 17 15s17-6 17-15M19 46h14"/></svg></div><div class="item-info"><strong>${escape(item.name)}</strong><span class="item-code">${english ? 'Code' : 'รหัส'} ${escape(item.id)}</span>${categoryName ? `<span class="item-category">${escape(categoryName)}</span>` : ''}</div></div><div class="item-footer"><span class="item-price">฿${Number(item.price).toLocaleString('th-TH', { maximumFractionDigits: 2 })}${unit ? ` <span>/ ${escape(unit)}</span>` : ''}</span><div class="image-actions"><button type="button" class="upload"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><circle cx="5.8" cy="6.2" r="1.1"/><path d="M2.5 12l3.5-3.5 2.5 2.5 2-2 3 3"/></svg><span>${t(item.hasImage ? 'เปลี่ยนรูป' : 'เพิ่มรูป')}</span></button><button type="button" class="remove-image" ${item.hasImage ? '' : 'hidden'}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.6 8.5h6.8l.6-8.5M6.5 7v4M9.5 7v4"/></svg><span>${t('ลบรูป')}</span></button></div></div><input type="file" accept="image/jpeg,image/png,image/webp"></article>`;
+      return `<article class="item"><div class="item-top"><div class="item-image"><img src="${escape(item.image)}" alt="" loading="lazy" ${item.hasImage ? '' : 'hidden'}><svg class="item-placeholder" ${item.hasImage ? 'hidden' : ''} viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13c-2 2.5 2 4.5 0 7M26 11c-2 2.5 2 4.5 0 7M34 13c-2 2.5 2 4.5 0 7M7 26h38M9 26c0 9 6.5 15 17 15s17-6 17-15M19 46h14"/></svg></div><div class="item-info"><strong>${escape(item.name)}</strong><span class="item-code">${english ? 'Code' : 'รหัส'} ${escape(item.id)}</span>${categoryName ? `<span class="item-category">${escape(categoryName)}</span>` : ''}</div></div>${picksAvailable ? `<div class="item-picks">${pickKinds.map(pick => `<button type="button" class="pick" data-kind="${pick.kind}" aria-pressed="${!!item[pick.field]}">${pick.icon}<span>${t(pick.label)}</span></button>`).join('')}</div>` : ''}<div class="item-footer"><span class="item-price">฿${Number(item.price).toLocaleString('th-TH', { maximumFractionDigits: 2 })}${unit ? ` <span>/ ${escape(unit)}</span>` : ''}</span><div class="image-actions"><button type="button" class="upload"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><circle cx="5.8" cy="6.2" r="1.1"/><path d="M2.5 12l3.5-3.5 2.5 2.5 2-2 3 3"/></svg><span>${t(item.hasImage ? 'เปลี่ยนรูป' : 'เพิ่มรูป')}</span></button><button type="button" class="remove-image" ${item.hasImage ? '' : 'hidden'}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.6 8.5h6.8l.6-8.5M6.5 7v4M9.5 7v4"/></svg><span>${t('ลบรูป')}</span></button></div></div><input type="file" accept="image/jpeg,image/png,image/webp"></article>`;
     }).join('');
     status.textContent = matching.length ? `${matching.length} ${document.documentElement.lang === 'en' ? 'items' : 'รายการ'}` : t('ไม่พบรายการอาหาร');
     [...items.children].forEach((card, index) => {
@@ -59,6 +63,7 @@
         card.classList.add('item-enter');
       }
       const button = card.querySelector('.upload'), removeButton = card.querySelector('.remove-image'), input = card.querySelector('input');
+      card.querySelectorAll('.pick').forEach(pickButton => pickButton.addEventListener('click', () => togglePick(matching[index], pickButton.dataset.kind, pickButton)));
       const image = card.querySelector('.item-image');
       const cardImage = image.querySelector('img'), placeholder = image.querySelector('.item-placeholder');
       cardImage.addEventListener('error', () => { cardImage.hidden = true; placeholder.hidden = false; });
@@ -149,11 +154,26 @@
       });
     });
   }
+  async function togglePick(item, kind, button) {
+    const pick = pickKinds.find(entry => entry.kind === kind);
+    const selected = !item[pick.field];
+    const data = new FormData(); data.set('id', item.id); data.set('branch', branch); data.set('kind', kind); data.set('selected', selected ? '1' : '0');
+    button.disabled = true;
+    try {
+      const response = await fetch('api/menu-pick.php', { method:'POST', headers:{ 'X-CSRF-Token':csrf, 'Accept':'application/json' }, body:data });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error?.message || 'ไม่สามารถบันทึกเมนูที่เลือกได้ กรุณาติดต่อผู้ดูแลระบบ');
+      item[pick.field] = selected;
+      // Update in place so a photo upload running on another card is not redrawn.
+      button.setAttribute('aria-pressed', String(selected));
+    } catch (error) { alert(t(error.message)); }
+    finally { button.disabled = false; }
+  }
   async function init() {
     try {
       const response = await fetch(`api/menu.php?${new URLSearchParams({branch})}`, {headers:{Accept:'application/json'}});
       if (!response.ok) throw new Error('ไม่สามารถโหลดรายการอาหารได้');
-      const data = await response.json(); products = data.items; categories = data.categories;
+      const data = await response.json(); products = data.items; categories = data.categories; picksAvailable = data.picksAvailable === true;
       for (const cat of data.categories) { const option = document.createElement('option'); option.value = cat.id; option.textContent = cat.name; category.append(option); }
       render(true);
     } catch (error) { status.textContent = t(error.message || 'ไม่สามารถโหลดรายการอาหารได้'); }

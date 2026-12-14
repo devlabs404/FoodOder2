@@ -5,9 +5,9 @@ require_once dirname(__DIR__, 2) . '/app/Services/MenuService.php';
 it('returns an empty menu without sample products when the branch has no data', function () {
     $stmt = $this->createMock(PDOStatement::class);
     $stmt->method('fetchAll')->willReturn([]);
-    $stmt->expects($this->exactly(4))->method('execute')->with(['002']);
+    $stmt->expects($this->exactly(3))->method('execute')->with(['002']);
     $pdo = $this->createMock(PDO::class);
-    $pdo->expects($this->exactly(4))->method('prepare')->willReturn($stmt);
+    $pdo->expects($this->exactly(3))->method('prepare')->willReturn($stmt);
     $menu = loadMenu($pdo, '002');
     expect($menu['branch'])->toBe('002')
         ->and($menu['items'])->toBe([])
@@ -24,7 +24,7 @@ it('returns stopped products in the menu with ordering disabled', function () {
     $stmt->method('fetchAll')->willReturnOnConsecutiveCalls([
         $product + ['Trade_ID' => 'A', 'Trade_Stop_Sts' => 'S '],
         $product + ['Trade_ID' => 'B', 'Trade_Stop_Sts' => ''],
-    ], [], [], []);
+    ], [], []);
     $pdo = $this->createMock(PDO::class);
     $pdo->method('prepare')->willReturn($stmt);
 

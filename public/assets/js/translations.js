@@ -39,7 +39,7 @@ const UI_EN = {
   'ไม่สามารถเชื่อมต่อฐานข้อมูลสำหรับตะกร้าได้':'Unable to connect to the cart database.', 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้':'Unable to connect to the database.',
   'ไม่สามารถเปลี่ยนสินค้าในรายการเดิมได้':'The product in an existing cart line cannot be changed.',
   'ไม่สามารถเปิดโต๊ะได้ กรุณาลองอีกครั้ง':'Unable to open the table. Please try again.', 'ไม่สามารถโหลดข้อมูลบิลได้ กรุณาลองอีกครั้ง':'Unable to load the bill. Please try again.', 'ไม่สามารถโหลดข้อมูลเมนูได้':'Unable to load the menu.',
-  'สั่งอาหาร':'Order food', 'เมนูอาหาร':'Menu', 'เมนูขายดี':'Best sellers', 'เมนูแนะนำ':'Recommended', 'เมนูมาแรง':'Trending', 'มาแรง':'Trending', 'เมนูที่มักสั่งคู่กัน':'Often ordered together', 'โต๊ะนี้ยังไม่เปิดบิล':'This table has no open bill', 'กรุณาติดต่อพนักงานเพื่อเปิดโต๊ะ':'Please ask a staff member to open the table.', 'รายการที่สั่ง':'Orders', 'ตะกร้าอาหาร':'Cart', 'ค้นหา':'Search',
+  'สั่งอาหาร':'Order food', 'เมนูอาหาร':'Menu', 'เมนูขายดี':'Best sellers', 'เมนูแนะนำ':'Recommended', 'เมนูมาแรง':'Trending', 'มาแรง':'Trending', 'โต๊ะนี้ยังไม่เปิดบิล':'This table has no open bill', 'กรุณาติดต่อพนักงานเพื่อเปิดโต๊ะ':'Please ask a staff member to open the table.', 'รายการที่สั่ง':'Orders', 'ตะกร้าอาหาร':'Cart', 'ค้นหา':'Search',
   'หน้าหลัก':'Home', 'ทั้งหมด':'All', 'เมนูทั้งหมด':'All dishes', 'มื้ออร่อยของคุณ':'Your meal', 'โต๊ะของคุณ':'Your table', 'โต๊ะ':'Table', 'เลขที่บิล':'Bill no.', 'บิล':'Bill',
   'สำหรับ':'For', 'ท่าน':'guests', 'พร้อมสั่ง':'Ready to order', 'เปิดบิล':'Open', 'ออกใบเสร็จแล้ว':'Paid', 'ยกเลิก':'Cancel',
   'เปิดบิล (โหมดทดลอง)':'Open (demo)', 'ออฟไลน์':'Offline', 'พร้อมเปิดบิลสั่งอาหาร':'Ready to order',

@@ -122,3 +122,13 @@
 .food-image-page .image-actions .remove-image { border-color: #f1d4d0; color: #b42318; }
 .food-image-page .image-actions .remove-image[hidden] { display: none; }
 @media (max-width: 360px) { .food-image-page .item-footer { flex-wrap: wrap; } .food-image-page .image-actions { margin-left: auto; } }
+
+/* Staff picks for the best seller and trending sections. */
+.food-image-page .item-picks { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 12px; }
+.food-image-page .item-picks .pick { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; margin: 0; padding: 0 14px; border: 1px solid #e3e8e2; border-radius: 999px; background: #fff; color: #415449; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.food-image-page .item-picks .pick svg { width: 14px; height: 14px; flex: none; }
+/* A selected pick takes the colours of the badge customers see. */
+.food-image-page .item-picks .pick[data-kind="best"][aria-pressed="true"] { border-color: #e44736; background: #fff0ef; color: #e44736; }
+.food-image-page .item-picks .pick[data-kind="trend"][aria-pressed="true"] { border-color: #9a6500; background: #fff3d9; color: #9a6500; }
+.food-image-page .item-picks .pick:disabled { opacity: .6; cursor: wait; }
+.food-image-page .item-picks .pick:focus-visible { outline: 2px solid #e65d37; outline-offset: 3px; }

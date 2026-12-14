@@ -340,23 +340,17 @@ $base = ($base === '' || $base === '.') ? '/' : $base . '/';
               <article class="food-card recommendation-card" role="button" tabindex="0" @click="openDetail(item)" @keydown.enter.prevent="openDetail(item)" @keydown.space.prevent="openDetail(item)" :aria-label="t('ดูรายละเอียด ') + item.name"><div class="food-image-button"><img :src="item.image" :alt="item.name" loading="lazy"><span class="recommendation-rank menu-rank-badge trending-rank"><svg aria-hidden="true"><use href="#i-bolt"/></svg><span x-text="t('มาแรง') + ' #' + (index + 1)"></span></span></div><div class="food-card-body"><span class="food-title" x-text="item.name"></span><div class="food-card-bottom"><strong class="price" x-text="money(item.price)"></strong><span class="menu-quick-add" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></div></div></article>
             </template></div>
           </section>
-          <section class="menu-recommendations" x-show="pairedItems.length" x-cloak>
-            <h2 x-text="t('เมนูที่มักสั่งคู่กัน')"></h2>
-            <div class="food-grid recommendation-grid"><template x-for="item in pairedItems" :key="item.id">
-              <article class="food-card recommendation-card" role="button" tabindex="0" @click="openDetail(item)" @keydown.enter.prevent="openDetail(item)" @keydown.space.prevent="openDetail(item)" :aria-label="t('ดูรายละเอียด ') + item.name"><div class="food-image-button"><img :src="item.image" :alt="item.name" loading="lazy"></div><div class="food-card-body"><span class="food-title" x-text="item.name"></span><div class="food-card-bottom"><strong class="price" x-text="money(item.price)"></strong><span class="menu-quick-add" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></div></div></article>
-            </template></div>
-          </section>
           <div id="menu-sections"><template x-for="section in menuSections" :key="section.id">
             <section class="menu-category-section" :id="'menu-section-' + section.id">
               <h2 x-text="section.name"></h2>
-              <template x-for="item in section.items" :key="item.id"><article class="menu-item-row" :class="{'sold-out': !item.available}" role="button" tabindex="0" @click="openDetail(item)" @keydown.enter.prevent="openDetail(item)" @keydown.space.prevent="openDetail(item)" :aria-label="t('ดูรายละเอียด ') + item.name + (item.available ? '' : ' · ' + t('หยุดจำหน่ายชั่วคราว'))">
-                <div class="menu-row-image">
+              <div class="food-grid recommendation-grid"><template x-for="item in section.items" :key="item.id"><article class="food-card recommendation-card" :class="{'sold-out': !item.available}" role="button" tabindex="0" @click="openDetail(item)" @keydown.enter.prevent="openDetail(item)" @keydown.space.prevent="openDetail(item)" :aria-label="t('ดูรายละเอียด ') + item.name + (item.available ? '' : ' · ' + t('หยุดจำหน่ายชั่วคราว'))">
+                <div class="food-image-button">
                   <img :src="item.image" :alt="item.name" loading="lazy">
+                  <div class="recommendation-rank menu-row-ranks" x-show="bestSellerRank(item.id) > 0 || trendingRank(item.id) > 0" x-cloak><span class="menu-rank-badge" x-show="bestSellerRank(item.id) > 0"><svg aria-hidden="true"><use href="#i-flame"/></svg><span x-text="t('ขายดี') + ' #' + bestSellerRank(item.id)"></span></span><span class="menu-rank-badge trending-rank" x-show="trendingRank(item.id) > 0"><svg aria-hidden="true"><use href="#i-bolt"/></svg><span x-text="t('มาแรง') + ' #' + trendingRank(item.id)"></span></span></div>
                   <span class="menu-sold-out-stamp" x-show="!item.available" aria-hidden="true" x-cloak>Sold Out</span>
                 </div>
-                <div class="menu-row-info"><span class="menu-row-title" x-text="item.name"></span><p x-show="item.description && !item.description.startsWith('เมนูสดใหม่ ปรุงจากวัตถุดิบคุณภาพ')" x-text="item.description"></p><div class="menu-row-ranks" x-show="bestSellerRank(item.id) > 0 || trendingRank(item.id) > 0" x-cloak><span class="menu-rank-badge" x-show="bestSellerRank(item.id) > 0"><svg aria-hidden="true"><use href="#i-flame"/></svg><span x-text="t('ขายดี') + ' #' + bestSellerRank(item.id)"></span></span><span class="menu-rank-badge trending-rank" x-show="trendingRank(item.id) > 0"><svg aria-hidden="true"><use href="#i-bolt"/></svg><span x-text="t('มาแรง') + ' #' + trendingRank(item.id)"></span></span></div><div class="menu-row-price"><strong class="price" x-text="money(item.price)"></strong></div></div>
-                <span class="menu-quick-add" x-show="item.available" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span>
-              </article></template>
+                <div class="food-card-body"><span class="food-title" x-text="item.name"></span><div class="food-card-bottom"><strong class="price" x-text="money(item.price)"></strong><span class="menu-quick-add" x-show="item.available" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></div></div>
+              </article></template></div>
             </section>
           </template></div>
         </div>

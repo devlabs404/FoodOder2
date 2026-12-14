@@ -8,7 +8,7 @@
     'รายการอาหาร': 'Food items', 'เมนูอาหาร': 'Food menu', 'เพิ่มหรือเปลี่ยนรูปอาหารที่แสดงในเมนู': 'Add or change menu photos',
     'ค้นหาชื่อหรือรหัสอาหาร': 'Search name or item code', 'ทุกหมวดหมู่': 'All categories', 'กำลังโหลดรายการอาหาร...': 'Loading food items...',
     'เพิ่มรูป': 'Add photo', 'เปลี่ยนรูป': 'Change', 'ลบรูป': 'Remove', 'ลบรูปไม่สำเร็จ': 'Unable to remove photo', 'กำลังบันทึก...': 'Saving...', 'ไม่พบรายการอาหาร': 'No food items found',
-    'ไม่สามารถโหลดรายการอาหารได้': 'Unable to load food items', 'บันทึกรูปไม่สำเร็จ': 'Unable to save photo',
+    'ขายดี': 'Bestseller', 'มาแรง': 'Trending', 'ไม่สามารถบันทึกเมนูที่เลือกได้ กรุณาติดต่อผู้ดูแลระบบ': 'Unable to save the selection. Please contact the administrator.', 'ไม่สามารถโหลดรายการอาหารได้': 'Unable to load food items', 'บันทึกรูปไม่สำเร็จ': 'Unable to save photo',
     'กรุณาเลือกรูป JPG, PNG หรือ WebP ขนาดไม่เกิน 5 MB': 'Choose a JPG, PNG or WebP image up to 5 MB',
     'จัดการโต๊ะ': 'Table management', 'สถานะโต๊ะอาหาร': 'Table status',
     'เลือกโต๊ะเพื่อเปิดบิลใหม่ หรือเข้ารายการอาหารของโต๊ะที่เปิดอยู่': 'Select a table to open a new bill or view active orders',

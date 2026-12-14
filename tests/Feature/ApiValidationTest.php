@@ -30,6 +30,10 @@ it('requires staff authentication to save expenses', function () {
     expect(runApi('expense.php', 'POST')['status'])->toBe(401);
 });
 
+it('requires staff authentication to pick menu items', function () {
+    expect(runApi('menu-pick.php', 'POST', post: ['id' => 'ITEM1', 'branch' => 'test', 'kind' => 'best', 'selected' => '1'])['status'])->toBe(401);
+});
+
 it('requires staff authentication to remove a product image', function () {
     expect(runApi('food-image.php', 'POST', post: ['action' => 'delete', 'id' => 'ITEM1', 'branch' => 'test'])['status'])->toBe(401);
 });
@@ -42,7 +46,7 @@ it('requires staff login to list or open tables', function (string $endpoint) {
 it('rejects missing or incorrect CSRF tokens on state changing endpoints', function (string $endpoint, string $csrf) {
     $r = runApi($endpoint, 'POST', csrf: $csrf);
     expect($r['status'])->toBe(403)->and($r['json']['error']['code'])->toBe('INVALID_CSRF');
-})->with(['auth.php', 'open-table.php', 'cart.php', 'order.php', 'confirm-order.php', 'food-image.php', 'expense.php'])->with(['missing', 'invalid']);
+})->with(['auth.php', 'open-table.php', 'cart.php', 'order.php', 'confirm-order.php', 'food-image.php', 'menu-pick.php', 'expense.php'])->with(['missing', 'invalid']);
 
 it('does not allow opening tables with GET', function () {
     $r = runApi('open-table.php');

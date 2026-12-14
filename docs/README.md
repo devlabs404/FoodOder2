@@ -55,6 +55,16 @@
    - `POS_MODE=live` : เชื่อมต่อระบบ POS SQL Server จริง
    - `POS_MODE=demo` : ทำงานแบบโหมดทดลองในเบราว์เซอร์
 
+## เลือกเมนูขายดีและมาแรงเอง
+
+พนักงานเลือกได้ที่หน้าจัดการเมนู (`/staff/menus/`) ไม่จำกัดจำนวน แสดงเฉพาะรายการที่เลือก โดยเรียงตามยอดสั่ง หากไม่เลือก หมวดนั้นจะไม่แสดง ค่าที่เลือกเก็บในไฟล์ `storage/menu-picks/picks.json` ไม่ต้องสร้างตารางในฐานข้อมูล บัญชี PHP ต้องเขียนโฟลเดอร์ `storage` ได้
+
+เมื่อรันด้วย Docker ให้ต่อ volume ที่ `storage` เพื่อไม่ให้ค่าที่เลือก รูปที่อัปโหลด และ audit log หายเมื่อสร้าง container ใหม่:
+
+```powershell
+docker run -d --name foodorder -p 127.0.0.1:8080:80 --env-file .env -v foodorder-storage:/var/www/html/storage foodorder
+```
+
 ## โครงสร้างโปรเจกต์
 
 ```text

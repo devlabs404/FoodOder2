@@ -8,6 +8,7 @@ return [
     '/api/expense.php' => ['controller' => 'expense'],
     '/api/food-image.php' => ['controller' => 'food-image'],
     '/api/menu.php' => ['controller' => 'menu'],
+    '/api/menu-pick.php' => ['controller' => 'menu-pick'],
     '/api/open-table.php' => ['controller' => 'open-table'],
     '/api/apiopenTalbe.php' => ['controller' => 'open-table'],
     '/api/order-history.php' => ['controller' => 'order-history'],

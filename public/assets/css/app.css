@@ -6646,3 +6646,8 @@ body.account-drawer-open .topbar {
   .cart-page-active .cart-note { margin: 2px 0 6px; font-size: 13px; line-height: 1.45; white-space: normal; overflow-wrap: anywhere; }
   .cart-page-active .cart-line-bottom { margin-top: auto; padding-top: 5px; }
 }
+
+/* Category items use the same cards as the best seller and trending sections. */
+.menu-category-section { padding: 0; background: transparent; }
+.menu-category-section .food-card.sold-out .food-image-button > img { opacity: .45; }
+.menu-category-section .food-card.sold-out .price { color: var(--muted); }

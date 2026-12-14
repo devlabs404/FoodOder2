@@ -311,7 +311,7 @@ document.addEventListener('alpine:init', () => {
     const initialCart = getStoredCart(activeTable, activeDoc);
 
     return {
-      page: startPage, categories: [], items: [], recommendationPairs: [], categoryId: readSelectedCategory(), search: '', searchOpen: false, menuSearchFocused: false, language: readLanguage(),
+      page: startPage, categories: [], items: [], categoryId: readSelectedCategory(), search: '', searchOpen: false, menuSearchFocused: false, language: readLanguage(),
       loading: true, loadError: false, cart: Array.isArray(initialCart) ? initialCart : [], orders: [], closed: isClosed,
       billLoaded: false,
       staff: initialStaff,
@@ -827,7 +827,8 @@ document.addEventListener('alpine:init', () => {
       try {
         const data = await PosStore.menu(this.branch);
         this.mode = data.mode || 'live';
-        this.categories = [{ id: 'recommended', name: 'เมนูขายดี' }, ...data.categories.map(category => category.id === 'all'
+        const hasBestPicks = data.items.some(item => item.bestPick && item.available !== false);
+        this.categories = [...(hasBestPicks ? [{ id: 'recommended', name: 'เมนูขายดี' }] : []), ...data.categories.map(category => category.id === 'all'
           ? { ...category, name: 'หน้าหลัก', icon: 'home' }
           : category).filter(category => category.id !== 'recommended')];
         if (this.categoryId !== 'recommended' && !this.categories.some(category => category.id === this.categoryId)) {
@@ -843,7 +844,6 @@ document.addEventListener('alpine:init', () => {
           const currentItem = this.items.find(item => String(item.id).trim() === String(this.selected.id).trim());
           if (currentItem) this.selected.available = currentItem.available;
         }
-        this.recommendationPairs = Array.isArray(data.recommendationPairs) ? data.recommendationPairs : [];
         const stored = getStoredCart(this.table, this.docNo) || this.cart;
         this.cart = Array.isArray(stored) ? stored.flatMap(line => {
           if (!line || !Number.isInteger(line.qty) || line.qty < 1) return [];
@@ -1039,41 +1039,27 @@ async syncBill() {
     },
     get filteredItems() {
       const query = this.search.trim().toLocaleLowerCase();
-      const hasRecommendations = this.items.some(item => item.recommended && item.available);
+      const hasRecommendations = this.items.some(item => item.bestPick && item.available);
       const items = this.items.filter(item =>
-        (query || this.categoryId === 'all' || (this.categoryId === 'recommended' ? (!hasRecommendations || (item.recommended && item.available)) : item.category === this.categoryId)) &&
+        (query || this.categoryId === 'all' || (this.categoryId === 'recommended' ? (!hasRecommendations || (item.bestPick && item.available)) : item.category === this.categoryId)) &&
         (!query || `${item.name} ${item.english || ''}`.toLocaleLowerCase().includes(query)));
       return this.categoryId === 'recommended' && !query && hasRecommendations
         ? items.sort((a, b) => (b.recommendationScore || 0) - (a.recommendationScore || 0) || (b.recommendationQuantity || 0) - (a.recommendationQuantity || 0) || String(a.id).localeCompare(String(b.id)))
         : items;
     },
+    // Only staff picks are shown; order volume just sorts them.
     get bestSellerItems() {
-      return this.items.filter(item => item.recommended && item.available)
-        .sort((a, b) => (b.recommendationScore || 0) - (a.recommendationScore || 0) || (b.recommendationQuantity || 0) - (a.recommendationQuantity || 0) || String(a.id).localeCompare(String(b.id))).slice(0, 6);
+      return this.items.filter(item => item.bestPick && item.available)
+        .sort((a, b) => (b.recommendationScore || 0) - (a.recommendationScore || 0) || (b.recommendationQuantity || 0) - (a.recommendationQuantity || 0) || String(a.id).localeCompare(String(b.id)));
     },
     get recommendedItems() { return this.search.trim() ? [] : this.bestSellerItems; },
     bestSellerRank(id) { return this.bestSellerItems.findIndex(item => String(item.id).trim() === String(id).trim()) + 1; },
     get rankedTrendingItems() {
-      return this.items.filter(item => item.available && item.trendRecentQuantity >= 3)
-        .sort((a, b) => b.trendScore - a.trendScore || b.trendRecentQuantity - a.trendRecentQuantity || String(a.id).localeCompare(String(b.id))).slice(0, 6);
+      return this.items.filter(item => item.trendPick && item.available)
+        .sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0) || (b.trendRecentQuantity || 0) - (a.trendRecentQuantity || 0) || String(a.id).localeCompare(String(b.id)));
     },
     get trendingItems() { return this.search.trim() ? [] : this.rankedTrendingItems; },
     trendingRank(id) { return this.rankedTrendingItems.findIndex(item => String(item.id).trim() === String(id).trim()) + 1; },
-    get pairedItems() {
-      const selected = new Set([...this.cart, ...this.historyItems].map(item => String(item.id).trim()));
-      if (!selected.size) return [];
-      const scores = new Map();
-      for (const pair of this.recommendationPairs) {
-        if (!selected.has(pair.source) || selected.has(pair.target)) continue;
-        const old = scores.get(pair.target);
-        if (!old || pair.confidence > old.confidence || (pair.confidence === old.confidence && pair.lift > old.lift)) scores.set(pair.target, pair);
-      }
-      return this.items.filter(item => item.available && scores.has(String(item.id).trim()))
-        .sort((a, b) => {
-          const x = scores.get(String(a.id).trim()), y = scores.get(String(b.id).trim());
-          return y.confidence - x.confidence || y.lift - x.lift || y.count - x.count || String(a.id).localeCompare(String(b.id));
-        }).slice(0, 6);
-    },
     get menuSections() {
       const query = this.search.trim().toLocaleLowerCase();
       const matching = this.items.filter(item => !query || `${item.name} ${item.english || ''}`.toLocaleLowerCase().includes(query));
@@ -1301,7 +1287,7 @@ async syncBill() {
         else break;
       }
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) active = sections[sections.length - 1].id.slice('menu-section-'.length);
-      if (!this.categories.some(category => category.id === active)) return;
+      if (active !== 'recommended' && !this.categories.some(category => category.id === active)) return;
       if (active === this.categoryId) return;
       this.categoryId = active;
       this.$nextTick(() => {
