@@ -59,14 +59,14 @@ body.has-staff-sidebar :is(.head, .topbar) .brand-copy {
 }
 
 body.has-staff-sidebar :is(.head, .topbar) .brand-mark {
-  display: grid;
-  place-items: center;
-  flex: 0 0 42px;
-  width: 42px !important;
-  height: 42px !important;
-  border-radius: 13px;
-  background: #ff754e;
-  transform: rotate(-3deg);
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  width: auto !important;
+  height: 48px !important;
+  border-radius: 0;
+  background: transparent;
+  transform: none;
 }
 
 body.has-staff-sidebar :is(.head, .topbar) .brand-mark svg {
@@ -116,6 +116,7 @@ body.has-staff-sidebar :is(.head, .topbar) .account-menu > summary .hamburger-ic
     margin-bottom: 0;
     border: 0;
   }
+  body.has-staff-sidebar :is(.head, .topbar) .brand-mark { height: 40px !important; }
   body.has-staff-sidebar .staff-shared-header .header-actions { margin-right: 10px !important; }
   body.has-staff-sidebar .topbar > .account-menu { margin-right: 10px; }
 }
@@ -250,8 +251,8 @@ body.has-staff-sidebar :is(.head, .topbar) .account-menu > summary .hamburger-ic
   object-fit: cover;
 }
 
-.brand .brand-mark { background: transparent !important; box-shadow: none !important; }
-.brand .brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.brand .brand-mark { background: transparent !important; box-shadow: none !important; border-radius: 0; }
+.brand .brand-mark img { display: block; width: auto; height: 100%; max-width: 100%; object-fit: contain; }
 .account-menu-profile-info {
   display: flex;
   flex-direction: column;
@@ -259,7 +260,8 @@ body.has-staff-sidebar :is(.head, .topbar) .account-menu > summary .hamburger-ic
   min-width: 0;
   flex: 1;
 }
-.account-menu-brand { display: flex; align-items: center; min-height: 46px; margin-bottom: 12px; }
+.account-menu-brand { display: flex; align-items: center; min-height: 52px; margin-bottom: 12px; }
+body.has-staff-sidebar :is(.head, .topbar) .account-menu-brand .brand-mark { height: 52px !important; }
 .account-menu-name { font-size: 16px; font-weight: 700; color: #263a31; line-height: 1.3; }
 .account-menu-role { display: inline-block; align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: #fff0e9; color: #fa784e; font-size: 12px; font-weight: 600; line-height: 1.35; }
 .account-menu-divider { width: 100%; height: 1px; background: #edf2ed; margin: 4px 0; }

@@ -16,8 +16,8 @@ $base = ($base === '' || $base === '.') ? '/' : $base . '/';
   <meta name="theme-color" content="#fb784c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="อันเกิม">
-  <meta name="description" content="อันเกิม — เลือกความอร่อยในแบบคุณ สั่งอาหารจากโต๊ะได้ง่าย ๆ">
+  <meta name="apple-mobile-web-app-title" content="พันวา House">
+  <meta name="description" content="พันวา House — เลือกความอร่อยในแบบคุณ สั่งอาหารจากโต๊ะได้ง่าย ๆ">
   <base href="<?= htmlspecialchars($base, ENT_QUOTES, 'UTF-8') ?>">
   <script>
     (function () {
@@ -236,7 +236,7 @@ $base = ($base === '' || $base === '.') ? '/' : $base . '/';
 </defs></svg>
 
 <aside class="sidebar" :inert="detailOpen" x-show="page !== 'login' && page !== 'tables'">
-  <a class="brand" href="./" @click.prevent="staff ? openTableSelector() : navigate('menu')" :aria-label="t('อันเกิม')"><span class="brand-mark"><img src="assets/images/restaurant-logo.svg?v=<?= assetVersion('assets/images/restaurant-logo.svg') ?>" alt=""></span><span><span class="brand-th" x-text="t('อันเกิม')">อันเกิม</span></span></a>
+  <a class="brand" href="./" @click.prevent="staff ? openTableSelector() : navigate('menu')" :aria-label="t('พันวา House')"><span class="brand-mark"><img src="assets/images/restaurant-logo.png?v=<?= assetVersion('assets/images/restaurant-logo.png') ?>" alt="พันวา House"></span></a>
   <div class="sidebar-rule"></div>
   <span class="nav-label"><span x-text="t('มื้ออร่อยของคุณ')">มื้ออร่อยของคุณ</span></span>
   <nav class="space-y-2" :aria-label="t('เมนูหลัก')">

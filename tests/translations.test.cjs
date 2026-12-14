@@ -13,7 +13,7 @@ test('every literal interface translation key has an English value', () => {
       assert.ok(ui[match[1]], `${file}: missing ${match[1]}`);
     }
   }
-  assert.equal(ui['อันเกิม'], 'Angeum');
+  assert.equal(ui['พันวา House'], 'Panwa House');
   assert.equal(ui['รอออเดอร์'], 'Awaiting order');
 });
 
@@ -27,6 +27,6 @@ test('staff expense interface translates while arbitrary database text is preser
   for (const text of ['บันทึกค่าใช้จ่าย', 'วันที่', 'ประเภทค่าใช้จ่าย', 'รายละเอียด', 'จำนวนเงิน (บาท)', 'ผู้จ่าย', 'บันทึก', 'ยกเลิก', 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้']) {
     assert.notEqual(window.staffTranslate(text), text, text);
   }
-  assert.equal(window.staffTranslate('อันเกิม'), 'Angeum');
+  assert.equal(window.staffTranslate('พันวา House'), 'Panwa House');
   assert.equal(window.staffTranslate('ชื่อสินค้าจากฐานข้อมูล'), 'ชื่อสินค้าจากฐานข้อมูล');
 });

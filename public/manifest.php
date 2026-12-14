@@ -7,9 +7,9 @@ header('Cache-Control: no-cache');
 
 echo json_encode([
     'id' => './',
-    'name' => 'อันเกิม · อาหารเวียดนาม',
-    'short_name' => 'อันเกิม',
-    'description' => 'สั่งอาหารอันเกิม',
+    'name' => 'พันวา House',
+    'short_name' => 'พันวา House',
+    'description' => 'สั่งอาหารพันวา House',
     'lang' => 'th',
     'dir' => 'ltr',
     'start_url' => './',

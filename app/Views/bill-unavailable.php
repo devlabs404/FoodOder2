@@ -23,10 +23,9 @@
     p { margin: 0; color: #718078; }
     header { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 18px 28px; }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-mark { display: grid; place-items: center; width: 40px; height: 40px; }
-    .brand-mark img { width: 100%; height: 100%; object-fit: contain; }
+    .brand-mark { display: flex; align-items: center; height: 48px; }
+    .brand-mark img { width: auto; height: 100%; object-fit: contain; }
     .brand-copy { display: flex; flex-direction: column; line-height: 1; }
-    .brand-th { font: 32px/1 'SP KinKuSi', 'Noto Sans Thai', sans-serif; }
     .brand-en { color: #879488; font-size: 9px; letter-spacing: 1px; }
     .language { display: flex; padding: 3px; border: 1px solid #d9e0da; border-radius: 22px; background: #e9eeea; }
     .language button { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #5e7166; font: 600 11px 'Noto Sans Thai', sans-serif; cursor: pointer; }
@@ -36,9 +35,8 @@
 </head>
 <body>
   <header>
-    <div class="brand" aria-label="อันเกิม">
-      <span class="brand-mark"><img src="<?= htmlspecialchars(($publicBase ?? '/') . 'assets/images/restaurant-logo.svg?v=' . assetVersion('assets/images/restaurant-logo.svg'), ENT_QUOTES, 'UTF-8') ?>" alt=""></span>
-      <span class="brand-copy"><span class="brand-th">อันเกิม</span></span>
+    <div class="brand" aria-label="พันวา House">
+      <span class="brand-mark"><img src="<?= htmlspecialchars(($publicBase ?? '/') . 'assets/images/restaurant-logo.png?v=' . assetVersion('assets/images/restaurant-logo.png'), ENT_QUOTES, 'UTF-8') ?>" alt="พันวา House"></span>
     </div>
     <div class="language" role="group" aria-label="Language / ภาษา"><button type="button" data-language="th" aria-pressed="true">TH</button><button type="button" data-language="en" aria-pressed="false">EN</button></div>
   </header>
@@ -56,8 +54,7 @@
       };
       function setLanguage(language) {
         document.documentElement.lang = language;
-        document.querySelector('.brand-th').textContent = language === 'en' ? 'Angeum' : 'อันเกิม';
-        document.querySelector('.brand').setAttribute('aria-label', language === 'en' ? 'Angeum' : 'อันเกิม');
+        document.querySelector('.brand').setAttribute('aria-label', language === 'en' ? 'Panwa House' : 'พันวา House');
         document.getElementById('message-title').textContent = messages[language][0];
         document.getElementById('message-detail').textContent = messages[language][1];
         document.querySelectorAll('[data-language]').forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.language === language)); });

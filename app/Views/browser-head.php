@@ -3,8 +3,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/asset-version.php';
 $headAssetBase = $publicBase ?? $base ?? './';
 ?>
-<title>อันเกิม - ร้านอาหารเวียดนาม</title>
-<link rel="icon" href="<?= htmlspecialchars($headAssetBase . 'assets/images/restaurant-logo.svg?v=' . assetVersion('assets/images/restaurant-logo.svg'), ENT_QUOTES, 'UTF-8') ?>" type="image/svg+xml">
+<title>พันวา House</title>
+<link rel="icon" href="<?= htmlspecialchars($headAssetBase . 'assets/images/favicon.png?v=' . assetVersion('assets/images/favicon.png'), ENT_QUOTES, 'UTF-8') ?>" type="image/png">
 <style>
 <?php foreach ([
     ['Noto Sans Thai', 'noto-sans-thai-400.ttf', 400], ['Noto Sans Thai', 'noto-sans-thai-500.ttf', 500],

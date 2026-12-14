@@ -1,6 +1,6 @@
 /* Only the offline notice is cached; bills, sessions, and orders stay network-only. */
 const cachePrefix = `imdee-offline:${encodeURIComponent(new URL(self.registration.scope).pathname)}:`;
-const cacheName = `${cachePrefix}v2`;
+const cacheName = `${cachePrefix}v3`;
 const offlineUrl = new URL('offline.html', self.registration.scope).href;
 
 self.addEventListener('install', event => {

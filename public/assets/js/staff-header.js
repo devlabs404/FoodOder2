@@ -1,6 +1,6 @@
 (() => {
   const translations = {
-    'อันเกิม': 'Angeum', 'เมนู': 'Menu', 'ภาษา': 'Language', 'ออกจากระบบ': 'Log out',
+    'พันวา House': 'Panwa House', 'เมนู': 'Menu', 'ภาษา': 'Language', 'ออกจากระบบ': 'Log out',
     'เมนูการทำงาน': 'Staff menu', 'ปิดเมนู': 'Close menu',
     'หน้าหลักพนักงาน': 'Staff home', 'เลือกการทำงาน': 'Choose an action', 'จัดการโต๊ะและรูปเมนูอาหารของร้าน': 'Manage tables and food photos',
     'เลือกโต๊ะ': 'Select table', 'เปิดโต๊ะและรับรายการอาหาร': 'Open tables and take orders', 'จัดการรายการอาหาร': 'Manage food items',
@@ -20,8 +20,8 @@
   };
   Object.assign(translations, {
     'หน้าหลัก': 'Home', 'เลือกโต๊ะ/เปิดบิล': 'Tables / Open bill', 'จัดการเมนูอาหาร': 'Manage menu',
-    'รายรับ-รายจ่าย · อันเกิม': 'Expenses · Angeum',
-    'ค่าใช้จ่าย · อันเกิม': 'Expenses · Angeum',
+    'รายรับ-รายจ่าย · พันวา House': 'Expenses · Panwa House',
+    'ค่าใช้จ่าย · พันวา House': 'Expenses · Panwa House',
     'ภาพรวมรายจ่ายของร้าน แยกตามประเภท': 'An overview of store expenses by category',
     'เดือน': 'Month', 'ปี (ค.ศ.)': 'Year (CE)', 'แสดงรายงาน': 'Show report',
     'รายงานการเงิน': 'Financial report', 'ดูรายได้ ค่าใช้จ่าย และกำไร': 'View revenue, expenses and profit',
