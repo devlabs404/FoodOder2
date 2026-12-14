@@ -14,6 +14,17 @@ if (!$pdo) {
 }
 
 try {
+    if (($_GET['availability'] ?? '') === '1') {
+        $stmt = $pdo->prepare('SELECT Trade_ID, Trade_Stop_Sts FROM Trade WHERE Branch_ID = ?');
+        $stmt->execute([$branchId]);
+        $available = [];
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            if (trim((string)$row['Trade_Stop_Sts']) !== 'S') {
+                $available[] = trim((string)$row['Trade_ID']);
+            }
+        }
+        jsonResponse(['availableIds' => $available]);
+    }
     jsonResponse(loadMenu($pdo, $branchId));
 
 } catch (Throwable $e) {

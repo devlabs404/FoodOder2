@@ -801,6 +801,9 @@ document.addEventListener('alpine:init', () => {
               await this.loadTables();
             } else {
               await this.syncBill();
+              if (!this.closed && !this.sending && (this.detailOpen || this.page === 'cart' || this.page === 'menu')) {
+                await this.refreshAvailability();
+              }
               if (!this.closed && this.mode === 'live' && this.docNo && !this.sending && !this.cartReady) {
                 await this.syncRemoteCart();
               }
@@ -822,6 +825,30 @@ document.addEventListener('alpine:init', () => {
 
         await this.loadMenu();
       },
+    async refreshAvailability() {
+      const request = this.availabilityRequest = (this.availabilityRequest || 0) + 1;
+      const params = new URLSearchParams({ branch: this.branch, availability: '1' });
+      const response = await fetch('api/menu.php?' + params, { cache: 'no-store' });
+      if (!response.ok) throw new Error('MENU_UNAVAILABLE');
+      const data = await response.json();
+      if (!Array.isArray(data.availableIds) || request !== this.availabilityRequest) throw new Error('MENU_UNAVAILABLE');
+      const ids = new Set(data.availableIds);
+      const available = item => ids.has(String(item.id).trim());
+      for (const item of [...this.items, ...this.cart]) item.available = available(item);
+      if (this.detailOpen) this.selected.available = available(this.selected);
+      return available;
+    },
+    async checkSelection(lines) {
+      try {
+        const available = await this.refreshAvailability();
+        const stopped = lines.find(item => !available(item));
+        if (!stopped) return true;
+        await this.alert({ icon: 'warning', title: 'หยุดจำหน่ายชั่วคราว', text: stopped.name });
+      } catch {
+        await this.alert({ icon: 'warning', title: 'ไม่สามารถโหลดข้อมูลเมนูได้' });
+      }
+      return false;
+    },
     async loadMenu() {
       this.loading = true; this.loadError = false;
       try {
@@ -1405,6 +1432,13 @@ async syncBill() {
     },
     async saveDetail() {
       if (!this.selected?.available || this.closed || this.sending || !this.canOrder) return;
+      const selected = this.selected;
+      this.sending = true;
+      try {
+        if (!await this.checkSelection([selected]) || !this.detailOpen || this.selected !== selected) return;
+      } finally {
+        this.sending = false;
+      }
       const note = this.detailNote.trim().slice(0, 200);
       const qty = Math.min(99, Math.max(1, Math.floor(this.detailQty)));
       let line;
@@ -1444,11 +1478,12 @@ async syncBill() {
         confirmButtonText: 'ยืนยันสั่งอาหาร',
         cancelButtonText: 'ยกเลิก',
       });
-      if (!confirm.isConfirmed) return;
+      if (!confirm.isConfirmed || this.sending || this.closed || !this.canOrder) return;
 
       this.sending = true;
       const idemKey = 'idem_' + SESSION_TOKEN + '_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8);
       try {
+        if (!await this.checkSelection([itemToOrder])) return;
         const result = await PosStore.placeOrder([itemToOrder], this.table, this.docNo, this.branch, idemKey, false, this.staff?.emId || '');
         if (result.docNo) {
           this.docNo = result.docNo;
@@ -1538,6 +1573,7 @@ async syncBill() {
           return;
         }
         const idemKey = 'idem_' + SESSION_TOKEN + '_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8);
+        if (!await this.checkSelection(this.cart)) return;
         sessionStorage.setItem(pendingKey, idemKey);
         let result;
         try {

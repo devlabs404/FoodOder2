@@ -442,7 +442,7 @@ $base = ($base === '' || $base === '.') ? '/' : $base . '/';
       <div class="cart-checkout" x-show="cart.length > 0" x-cloak>
         <div class="summary-total"><span x-text="t('ยอดรวม') + ' (' + cartCount + ' ' + t('รายการ') + ')'"></span><strong x-text="money(cartTotal)"></strong></div>
         <p class="order-feedback" role="alert" x-show="orderError" x-text="orderError"></p>
-        <button type="button" class="primary-button order-submit" :disabled="sending || closed || !canOrder || !cartReady || !cart.length" @click="submitOrder()">
+        <button type="button" class="primary-button order-submit" :disabled="sending || closed || !canOrder || !cartReady || !cart.length || cart.some(line => line.available === false)" @click="submitOrder()">
           <span class="spinner" x-show="sending" x-cloak aria-hidden="true"></span>
           <span x-text="sending ? t('กำลังส่งรายการ...') : (closed ? t('บิลปิดแล้ว') : t('สั่งอาหาร'))"></span>
         </button>

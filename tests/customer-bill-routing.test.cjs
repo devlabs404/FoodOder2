@@ -17,6 +17,7 @@ function setup({ path = '/' + billHash, hash = '', doc = '68005652', verifiedHas
   const window = { location, appBillHash: verifiedHash, appResolvedDoc: doc, appBranch: '001', __IMDEE_STAFF__: staff, matchMedia: () => ({ matches: false }), addEventListener(name, fn) { listeners[name] = fn; }, scrollY: 0, innerHeight: 800 };
   let factory;
   const context = { window, document, location, history, URL, URLSearchParams, localStorage: storage, sessionStorage: storage, performance: { getEntriesByType: () => [] }, Alpine: { data(_name, fn) { factory = fn; } }, setInterval() {}, setTimeout() {}, requestAnimationFrame() {}, console };
+  context.fetch = async () => ({ ok: true, json: async () => ({ availableIds: ['dish'] }) });
   vm.runInNewContext(source, context);
   listeners.alpine();
   const app = factory('menu', closed, '10', doc, false);
@@ -48,6 +49,7 @@ test('checkout sends once without a confirmation and shows success in history', 
 
   const pending = app.submitOrder();
   await app.submitOrder();
+  await new Promise(resolve => setImmediate(resolve));
   assert.equal(requests, 1);
   assert.equal(app.sending, true);
   complete({ docNo: '68005652' });
@@ -128,3 +130,39 @@ test('scrolling keeps mobile navigation open in the cart but still collapses it 
   listeners.scroll(); frames.shift()();
   assert.equal(app.navHidden, true);
 });
+
+test('sold-out changes propagate to open details and cart, including reopening sales', async () => {
+  const { app, context } = setup();
+  app.items = [{ id: 'A', available: true }];
+  app.detailOpen = true;
+  app.selected = { ...app.items[0] };
+  app.cart = [{ id: 'A ', qty: 2 }];
+  await app.refreshAvailability();
+  assert.equal(app.selected.available, false);
+  assert.equal(app.cart[0].available, false);
+  assert.equal(app.items[0].available, false);
+  context.fetch = async () => ({ ok: true, json: async () => ({ availableIds: ['A'] }) });
+  await app.refreshAvailability();
+  assert.equal(app.selected.available, true);
+  assert.equal(app.cart[0].available, true);
+});
+
+for (const action of ['saveDetail', 'quickOrder', 'submitOrder']) {
+  test(action + ' blocks a stale selection without writing an order or clearing the cart', async () => {
+    const { app, context } = setup();
+    Object.assign(app, { canOrder: true, cartReady: true, detailOpen: true, detailQty: 1, detailNote: '',
+      selected: { id: 'A', name: 'Soup', available: true, price: 20 }, cart: [{ id: 'dish' }, { id: 'A', name: 'Soup' }] });
+    app.t = text => text;
+    const alerts = [];
+    app.alert = async options => { alerts.push(options); return { isConfirmed: true }; };
+    let writes = 0;
+    context.write = () => { writes++; };
+    vm.runInNewContext('PosStore.placeOrder = write', context);
+    app.commitCart = context.write;
+    await app[action]();
+    assert.equal(writes, 0);
+    assert.equal(app.sending, false);
+    assert.equal(app.cart.length, 2);
+    assert.equal(alerts.at(-1).text, 'Soup');
+  });
+}
